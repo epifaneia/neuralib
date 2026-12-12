@@ -6,6 +6,13 @@
         <img src="{% static 'library/neuralib.png' %}" alt="Neuralib" class="img-fluid mb-3">
         <h1 class="h3">Neuralib</h1>
         <p class="text-muted">Search the catalog, read what other readers think, and leave your own review.</p>
+        <div class="card border-primary mb-3">
+            <div class="card-body">
+                <h2 class="h6">Ask the librarian</h2>
+                <p class="small mb-2">Say what you feel like reading, in your own words. An AI librarian reads the whole catalog and recommends only books in it, quoting the line of the summary that backs each pick. No account needed.</p>
+                <a href="{% url 'librarian' %}" class="btn btn-primary btn-sm">Ask the librarian</a>
+            </div>
+        </div>
         {% if latest_reviews %}
             <h2 class="h6 mt-4">Latest reviews</h2>
             <ul class="list-unstyled small">

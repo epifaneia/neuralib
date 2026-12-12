@@ -105,7 +105,8 @@ def review_book(request, book_id):
     return render(request, "library/review_book.html", {"form": form, "book": book, "editing": existing is not None})
 
 
-# The librarian. With the site's key the page posts its form here and the server calls Gemini.
+# The librarian, open to every visitor: no account needed. With the site's key the page posts its form here
+# and the server calls Gemini, within daily caps per reader (or per address, without an account) and overall.
 # With a reader's own key the page's script calls Gemini from the browser, so the key never
 # reaches this server, and uses the two JSON views below for the request and the check.
 
@@ -119,7 +120,6 @@ def _answer(question, model_text, books, key):
     return {"cards": librarian.cards(picks), "dropped": dropped}
 
 
-@login_required
 def ask_librarian(request):
     context = {"site_key": bool(settings.GEMINI_API_KEY), "question": "", "cards": None,
                "question_max": librarian.QUESTION_MAX}
@@ -151,7 +151,6 @@ def _json_body(request):
     return data if isinstance(data, dict) else {}
 
 
-@login_required
 @require_POST
 def librarian_request(request):
     """Reader's own key, step 1: the question in; the request for Gemini, with the whole catalog, out."""
@@ -164,7 +163,6 @@ def librarian_request(request):
                          "body": librarian.request(question, librarian.catalog())})
 
 
-@login_required
 @require_POST
 def librarian_answer(request):
     """Reader's own key, step 2: the model's raw answer in, checked against the catalog; the page fragment out."""
@@ -178,7 +176,6 @@ def librarian_answer(request):
     return JsonResponse({"html": render_to_string("library/librarian_picks.html", shown, request)})
 
 
-@login_required
 def ai_key(request):
     """Where a reader keeps their own Gemini key. It is stored by their browser only; this view just shows the page."""
     return render(request, "library/ai_key.html")

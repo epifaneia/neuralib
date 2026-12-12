@@ -21,8 +21,8 @@
                     <li class="nav-item"><a class="nav-link" href="{% url 'catalog' %}">Catalog</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'reviews' %}">Reviews</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'users' %}">Readers</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'librarian' %}">Ask the librarian</a></li>
                     {% if user.is_authenticated %}
-                        <li class="nav-item"><a class="nav-link" href="{% url 'librarian' %}">Ask the librarian</a></li>
                         <li class="nav-item"><a class="nav-link" href="{% url 'add_review' %}">Write a review</a></li>
                     {% endif %}
                 </ul>

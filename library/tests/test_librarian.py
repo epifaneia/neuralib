@@ -116,9 +116,16 @@ class SiteKeyTests(LibrarianTestCase):
         with mock.patch("library.views.call", side_effect=list(answers)) as fake:
             return self.client.post(self.url, {"question": "algo de miedo"}), fake
 
-    def test_login_required(self):
+    @override_settings(LIBRARIAN_QUESTIONS_PER_READER_PER_DAY=1)
+    def test_open_without_an_account_and_capped_per_address(self):
         self.client.logout()
-        self.assertEqual(self.client.get(self.url).status_code, 302)
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        response, fake = self.ask(gemini_says((self.dracula.pk, "Un conde vampiro.", "")))
+        self.assertEqual(fake.call_count, 1)
+        self.assertContains(response, "Un conde vampiro.")
+        response, fake = self.ask(gemini_says())
+        fake.assert_not_called()
+        self.assertContains(response, "used up")
 
     def test_one_call_with_the_whole_catalog_both_kinds_labelled_and_logged(self):
         response, fake = self.ask(gemini_says(

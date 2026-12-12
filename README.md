@@ -2,7 +2,7 @@
 
 *Read this in [Español](README.es.md).*
 
-**Live: [neuralib-m8q6.onrender.com](https://neuralib-m8q6.onrender.com)** (free plan: the first visit after a quiet spell takes about a minute to wake up).
+**Live: [neuralib-m8q6.onrender.com](https://neuralib-m8q6.onrender.com)** (free plan: the first visit after a quiet spell takes about a minute to wake up). The librarian needs no account.
 
 A catalog of 300 public-domain books (Project Gutenberg, in Spanish and English), and one that is not, with a keyword search and a librarian that recommends in plain language. The librarian reads the whole catalog and answers only with books in it: when a book's summary says why it fits, it quotes the line, and code checks the quote exists; when it fits for what the model knows about the book beyond its summary, the answer says so. It is a 2023 bootcamp project, rescued and rewritten in 2026; the repository's history tells how.
 
@@ -41,7 +41,7 @@ Until 3 November the librarian worked like a textbook RAG: an embedding model or
 |---|---|---|
 | 1 · Cleaning | `import_gutenberg` brings in the most downloaded books per language from the public Gutendex API: it skips books still under copyright, non-text media and books without a summary; cleans titles of leftover catalog codes (`$b`, `::`); flags automatically generated summaries. Running it again updates, never duplicates. | |
 | 2 · Context | The whole catalog in every question, always in the same order: id, title, author, category, subjects and the summary cut to 600 characters, about 53,000 tokens. Nothing is retrieved: with 301 books there is nothing to leave out. If the catalog outgrew the model's context, this is where a search would come back in. The search box is plain keywords: title, writer, summary, subject, category, language or ISBN. | |
-| 3 · Input guardrail | The answer is JSON with a schema whose `book_id` is an enum of the catalog's ids: naming a book outside it is structurally impossible. Each pick carries a `quote`, word for word from its summary, or empty when the reason is the model's knowledge. Questions are capped at 500 characters and to signed-in readers. | ★ |
+| 3 · Input guardrail | The answer is JSON with a schema whose `book_id` is an enum of the catalog's ids: naming a book outside it is structurally impossible. Each pick carries a `quote`, word for word from its summary, or empty when the reason is the model's knowledge. Questions are capped at 500 characters, and the site's key at ten questions a day per reader (per address without an account) and 200 overall. | ★ |
 | 4 · Process | One call per question: "if the summary says why it fits, copy the excerpt that says it (a phrase or a sentence, never just the title); if it fits for what you know beyond the summary, leave the quote empty and say what you know; leave out books you do not know". | |
 | 5 · Output guardrail | `librarian.check_picks` drops: an id not in the catalog, an empty reason, a repeat, more than three, and a quote that is not word for word in that book's summary (case, spacing, quotation marks and dots aside; at least 20 characters). The page says how many were dropped. A pick without a quote is shown as the model's knowledge, unchecked. | ★ |
 

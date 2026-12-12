@@ -2,7 +2,7 @@
 
 *Read this in [English](README.md).*
 
-**En vivo: [neuralib-m8q6.onrender.com](https://neuralib-m8q6.onrender.com)** (plan gratuito: la primera visita tras un rato sin uso tarda cerca de un minuto en despertar).
+**En vivo: [neuralib-m8q6.onrender.com](https://neuralib-m8q6.onrender.com)** (plan gratuito: la primera visita tras un rato sin uso tarda cerca de un minuto en despertar). El bibliotecario no pide cuenta.
 
 Un catálogo de 300 libros de dominio público (Project Gutenberg, en español y en inglés), y uno que no lo es, con un buscador por palabras y un bibliotecario que recomienda en lenguaje natural. El bibliotecario lee el catálogo entero y solo contesta con libros que están en él: cuando el resumen de un libro dice por qué encaja, cita la línea, y el código comprueba que la cita existe; cuando encaja por lo que el modelo sabe del libro más allá de su resumen, la respuesta lo dice. Es un proyecto de bootcamp de 2023, rescatado y reescrito en 2026; la historia del repositorio cuenta cómo.
 
@@ -41,7 +41,7 @@ Hasta el 3 de noviembre el bibliotecario funcionaba como un RAG de manual: un mo
 |---|---|---|
 | 1 · Limpieza | `import_gutenberg` trae los libros más descargados por idioma desde la API pública Gutendex: descarta los que aún tienen derechos, los que no son texto y los que no tienen resumen; limpia títulos con restos de catalogación (`$b`, `::`); marca los resúmenes generados automáticamente. Repetirlo actualiza, no duplica. | |
 | 2 · Contexto | El catálogo entero en cada pregunta, siempre en el mismo orden: id, título, autor, categoría, materias y el resumen recortado a 600 caracteres, unos 53.000 tokens. No se recupera nada: con 301 libros no hay nada que dejar fuera. Si el catálogo dejara de caber en el contexto del modelo, aquí es donde volvería una búsqueda. El buscador es por palabras: título, autor, resumen, materia, categoría, idioma o ISBN. | |
-| 3 · Guardarraíl de entrada | La respuesta es JSON con un schema cuyo `book_id` es un enum de los ids del catálogo: nombrar un libro de fuera es estructuralmente imposible. Cada recomendación lleva una `quote`, literal de su resumen, o vacía cuando el motivo es el conocimiento del modelo. Las preguntas van limitadas a 500 caracteres y a lectores con sesión. | ★ |
+| 3 · Guardarraíl de entrada | La respuesta es JSON con un schema cuyo `book_id` es un enum de los ids del catálogo: nombrar un libro de fuera es estructuralmente imposible. Cada recomendación lleva una `quote`, literal de su resumen, o vacía cuando el motivo es el conocimiento del modelo. Las preguntas van limitadas a 500 caracteres, y la clave del sitio a diez preguntas al día por lector (por dirección, sin cuenta) y 200 en total. | ★ |
 | 4 · Proceso | Una llamada por pregunta: "si el resumen dice por qué encaja, copia el fragmento que lo dice (una frase o parte de ella, nunca solo el título); si encaja por lo que sabes más allá del resumen, deja la cita vacía y di lo que sabes; deja fuera los libros que no conozcas". | |
 | 5 · Guardarraíl de salida | `librarian.check_picks` descarta: id que no está en el catálogo, motivo vacío, repetido, más de tres, y una cita que no está literalmente en el resumen de ese libro (mayúsculas, espacios, comillas y puntos aparte; mínimo 20 caracteres). La página dice cuántas se descartaron. Una recomendación sin cita se enseña como conocimiento del modelo, sin comprobar. | ★ |
 
